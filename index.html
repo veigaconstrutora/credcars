@@ -26,6 +26,8 @@ header p{margin:0 auto;max-width:460px;color:#e2e2e2;font-size:15px}
 button{font:inherit;cursor:pointer;border:0;border-radius:8px}
 .quero{width:100%;padding:14px;background:#d62828;color:#fff;font-weight:700;font-size:17px;margin-top:6px}
 .carro.vendido img{filter:grayscale(1);opacity:.7}
+.carro.vendido{position:relative;overflow:hidden}
+.carro.vendido::before{content:"VENDIDO";position:absolute;top:92px;left:-15%;width:130%;transform:rotate(-10deg);background:#d62828;color:#fff;font-weight:800;font-size:30px;letter-spacing:8px;text-align:center;padding:9px 0;z-index:2;box-shadow:0 3px 12px rgba(0,0,0,.65);pointer-events:none}
 .vazio{grid-column:1/-1;text-align:center;color:#bdbdbd;padding:20px}
 .vazio a{color:#fff}
 details{background:#222;border:1px solid #333;border-radius:10px;margin:8px 0;padding:12px 14px}
