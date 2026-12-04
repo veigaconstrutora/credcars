@@ -76,6 +76,7 @@ const REGISTRO_URL = "https://script.google.com/macros/s/AKfycbyNeiXTwpvu3Vr0J9r
 const CARROS = [
   { id:"c1", nome:"Fiat Palio Fire 1.0 · 2008 · 4 portas", curto:"Palio 2008",
     detalhe:"190 mil km · Flex · Manual · todo original · revisado · pneus bons",
+    vendido:true, /* vendido, avisado pelo Marcio em 04/12/2026 */
     preco:"R$ 21.900", selos:["Abaixo da FIPE","Aceita troca","Ver hoje"],
     pagamento:"R$ 485 abaixo da tabela FIPE (R$ 22.385) · aceita carro ou moto na troca", semFinanciamento:true,
     fotos:["carros/c1/01-frente-lateral.jpg","carros/c1/02-frente.jpg","carros/c1/03-traseira-borrada.jpg",
@@ -96,10 +97,11 @@ const CARROS = [
            "carros/c2/08-motor.jpg","carros/c2/09-pneu.jpg"] },
   { id:"c3", nome:"Toyota Corolla XEi 2.0 Automático · 2018", curto:"Corolla XEi 2018",
     detalhe:"140 mil km · Flex · Automático · completo · bancos de couro originais, com marcas de uso normais de um 2018 · porta-malas grande",
-    preco:"R$ 97.900", selos:["Vistoria cautelar","Procedência","Ver hoje"],
-    pagamento:"Com vistoria cautelar · condições de pagamento e troca na conversa",
-    /* financiamento e troca ainda não confirmados pelo dono (04/12): resposta neutra */
-    faq:[["Financia? Aceita troca?","As condições de pagamento e a avaliação de troca são vistas com a loja na conversa e na visita. Quem decide aprovação de financiamento é o banco, depois da análise."],
+    preco:"R$ 97.900", selos:["Financia","Aceita troca","Vistoria cautelar"],
+    pagamento:"Financia e aceita troca · com vistoria cautelar",
+    /* financia e aceita troca: confirmado pelo Marcio em 04/12 */
+    faq:[["Financia?","Sim. Quem decide a aprovação, a entrada e as parcelas é o banco, depois da análise. Não prometemos aprovação. A loja confirma com você na visita os documentos que o banco pede."],
+         ["Aceita troca?","Sim. Carro ou moto entram como parte do pagamento. A avaliação é feita na visita."],
          ["Tem vistoria cautelar?","Sim. O carro tem vistoria cautelar, e a loja mostra o laudo na visita."],
          ["Dá para ver hoje?","Sim, com hora marcada pelo WhatsApp. Sem fila e sem compromisso."],
          ["Preciso mandar documento?","Não. Não envie CPF, RG nem documentos pelo WhatsApp. O que precisar, a loja vê com você na visita."]],
