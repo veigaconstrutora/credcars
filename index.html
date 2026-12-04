@@ -50,6 +50,14 @@ footer{text-align:center;color:#999;font-size:12px;padding:18px}
 #volta p{margin:0 0 14px;color:#e2e2e2;font-size:16px}
 #volta .fechar{background:none;color:#bdbdbd;text-decoration:underline;margin-top:12px;font-size:14px}
 </style>
+<!-- Pixel da Meta "MSV CredCars - site carros" (04/12/2026): remarketing de quem visitou e conta quem tocou no botão. Não envia nome, telefone nem documento. -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1175238421633979');
+fbq('track','PageView');
+(function(){var c=new URLSearchParams(location.search).get('carro');if(c)fbq('track','ViewContent',{content_ids:[c],content_type:'vehicle'});})();
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1175238421633979&ev=PageView&noscript=1" alt=""></noscript>
 </head>
 <body>
 <header>
@@ -172,6 +180,8 @@ function chamar(c){
   if(REGISTRO_URL){const corpo=JSON.stringify(d);let foi=false;
     try{foi=!!(navigator.sendBeacon&&navigator.sendBeacon(REGISTRO_URL,corpo))}catch(x){}
     if(!foi){try{fetch(REGISTRO_URL,{method:"POST",mode:"no-cors",keepalive:true,body:corpo})}catch(x){}}}
+  /* conta o toque no botão como Lead no Pixel (só o carro, sem dado pessoal) */
+  try{if(window.fbq)fbq('track','Lead',{content_ids:[c.id],content_name:c.curto||c.nome})}catch(x){}
   abrirWhats(c,cod);
 }
 function abrirWhats(c,cod){
