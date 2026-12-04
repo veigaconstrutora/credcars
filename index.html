@@ -25,6 +25,14 @@ header p{margin:0 auto;max-width:460px;color:#e2e2e2;font-size:15px}
 .selos span{background:#2f2f2f;border:1px solid #444;border-radius:20px;padding:4px 10px;font-size:13px}
 button{font:inherit;cursor:pointer;border:0;border-radius:8px}
 .quero{width:100%;padding:14px;background:#d62828;color:#fff;font-weight:700;font-size:17px;margin-top:6px}
+.duas{display:flex;gap:8px;margin-top:8px}
+.sec{flex:1;padding:12px 6px;background:#2f2f2f;color:#fff;border:1px solid #666;font-weight:600;font-size:15px}
+/* página de um carro só: cabeçalho compacto para o carro, o preço e os botões caberem na primeira tela */
+body.um header{display:flex;align-items:center;gap:10px;padding:10px 16px 0;text-align:left}
+body.um header img{width:40px;height:40px}
+body.um header h1{font-size:16px;margin:0}
+body.um header p{display:none}
+body.um .grade{padding-top:10px}
 .carro.vendido img{filter:grayscale(1);opacity:.7}
 .carro.vendido{position:relative;overflow:hidden}
 .carro.vendido::before{content:"VENDIDO";position:absolute;top:92px;left:-15%;width:130%;transform:rotate(-10deg);background:#d62828;color:#fff;font-weight:800;font-size:30px;letter-spacing:8px;text-align:center;padding:9px 0;z-index:2;box-shadow:0 3px 12px rgba(0,0,0,.65);pointer-events:none}
@@ -145,7 +153,9 @@ function cartao(c){
     `<h2>${c.nome}</h2><small>${c.detalhe||""}</small><div class="preco">${c.preco}</div>`+
     `${c.pagamento?`<small>${c.pagamento}</small>`:""}`+
     `${c.selos?`<div class="selos">${c.selos.map(s=>`<span>${s}</span>`).join("")}</div>`:""}`+
-    `<button class="quero" data-id="${c.id}">Chamar no WhatsApp</button>`+
+    (c.semFinanciamento
+      ? `<button class="quero" data-id="${c.id}" data-i="ver">Quero ver hoje</button><div class="duas"><button class="sec" data-id="${c.id}" data-i="troca">Avaliar minha troca</button></div>`
+      : `<button class="quero" data-id="${c.id}" data-i="parcela">Simular a parcela no WhatsApp</button><div class="duas"><button class="sec" data-id="${c.id}" data-i="troca">Avaliar minha troca</button><button class="sec" data-id="${c.id}" data-i="ver">Quero ver hoje</button></div>`)+
     `<p class="numero">WhatsApp <b>(67) 99607-9708</b> <button type="button" class="copiar">Copiar número</button></p></div></div>`}
 function faq(lista){return '<h2>Perguntas</h2>'+lista.map(([p,r])=>`<details><summary>${p}</summary><p>${r}</p></details>`).join("")}
 function render(){
@@ -159,22 +169,38 @@ function render(){
   const perguntas=um?(um.faq||(um.semFinanciamento?FAQ_SEM_FIN:FAQ_COM_FIN))
                     :(disponiveis.every(c=>c.semFinanciamento)?FAQ_SEM_FIN:FAQ_GERAL);
   document.getElementById("info").innerHTML=faq(perguntas);
-  if(um){const b=document.getElementById("barra");b.classList.add("on");document.getElementById("barraBotao").onclick=()=>chamar(um)}
+  if(um){
+    document.body.classList.add("um");
+    const b=document.getElementById("barra"),bb=document.getElementById("barraBotao");
+    const iBarra=um.semFinanciamento?"ver":"parcela";
+    bb.textContent=um.semFinanciamento?"Quero ver hoje":"Simular a parcela no WhatsApp";
+    bb.onclick=()=>chamar(um,iBarra);
+    /* a barra fixa só aparece quando os botões do cartão saem da tela (antes ela cobria o botão) */
+    const alvo=grade.querySelector(".carro:not(.vendido) .duas");
+    if(alvo&&"IntersectionObserver" in window){
+      new IntersectionObserver(es=>es.forEach(e=>b.classList.toggle("on",!e.isIntersecting&&e.boundingClientRect.top<0))).observe(alvo);
+    }else b.classList.add("on");
+  }
 }
 function codigo(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return "CC-"+s}
-let saindo=false,saiuEm=0,ultimo=null,codSessao=null;
+let saindo=false,saiuEm=0,ultimo=null,ultimoI="ver",codSessao=null;
+/* o que a pessoa quer: vai na mensagem do WhatsApp e na coluna "pagamento" da planilha */
+const INTENCAO={parcela:{rotulo:"Simular parcela",frase:"quero simular a parcela"},
+                troca:{rotulo:"Avaliar troca",frase:"quero avaliar meu carro na troca"},
+                ver:{rotulo:"Ver hoje",frase:"quero ver o carro"}};
 /* mesmo código na sessão: quem volta e toca de novo não vira um segundo registro */
 function guardar(k,v){try{sessionStorage.setItem(k,v)}catch(x){}}
 function ler(k){try{return sessionStorage.getItem(k)}catch(x){return null}}
-function chamar(c){
+function chamar(c,i){
   if(saindo)return; saindo=true;
+  if(!INTENCAO[i])i="ver";
   const p=new URLSearchParams(location.search);
   const jaTinha=ler("cc_cod_"+c.id);
   const cod=jaTinha||codigo();
-  ultimo=c; saiuEm=Date.now(); guardar("cc_saiu",c.id+"|"+saiuEm);
-  if(jaTinha){abrirWhats(c,cod);return}
+  ultimo=c; ultimoI=i; saiuEm=Date.now(); guardar("cc_saiu",c.id+"|"+saiuEm+"|"+i);
+  if(jaTinha){abrirWhats(c,cod,i);return}
   guardar("cc_cod_"+c.id,cod);
-  const d={codigo:cod,nome:"(direto no WhatsApp)",carro:c.nome,pagamento:"",quando:"",
+  const d={codigo:cod,nome:"(direto no WhatsApp)",carro:c.nome,pagamento:INTENCAO[i].rotulo,quando:"",
     utm_source:p.get("utm_source")||"",utm_campaign:p.get("utm_campaign")||"",utm_content:p.get("utm_content")||pCarro||"",enviado_em:new Date().toISOString()};
   /* sendBeacon entrega o registro mesmo quando a página sai para o WhatsApp antes da resposta (celular lento) */
   if(REGISTRO_URL){const corpo=JSON.stringify(d);let foi=false;
@@ -182,10 +208,10 @@ function chamar(c){
     if(!foi){try{fetch(REGISTRO_URL,{method:"POST",mode:"no-cors",keepalive:true,body:corpo})}catch(x){}}}
   /* conta o toque no botão como Lead no Pixel (só o carro, sem dado pessoal) */
   try{if(window.fbq)fbq('track','Lead',{content_ids:[c.id],content_name:c.curto||c.nome})}catch(x){}
-  abrirWhats(c,cod);
+  abrirWhats(c,cod,i);
 }
-function abrirWhats(c,cod){
-  const msg=`Olá! Vi o ${c.curto||c.nome} no CredCars e quero ver o carro.\nMeu código: ${cod}`;
+function abrirWhats(c,cod,i){
+  const msg=`Olá! Vi o ${c.curto||c.nome} no CredCars e ${(INTENCAO[i]||INTENCAO.ver).frase}.\nMeu código: ${cod}`;
   setTimeout(()=>{location.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);saindo=false},350);
 }
 /* quem volta para a página depois de tocar no botão provavelmente não enviou: mostra o aviso */
@@ -197,11 +223,11 @@ function talvezAvisar(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")talvezAvisar()});
 window.addEventListener("pageshow",e=>{if(e.persisted)talvezAvisar()});
-document.getElementById("voltaBotao").onclick=()=>{volta.classList.remove("on");if(ultimo)chamar(ultimo)};
+document.getElementById("voltaBotao").onclick=()=>{volta.classList.remove("on");if(ultimo)chamar(ultimo,ultimoI)};
 document.getElementById("voltaFechar").onclick=()=>{volta.classList.remove("on");saiuEm=0;guardar("cc_saiu","")};
 /* quem volta pelo botão "voltar" recarrega a página e perde a memória: lê o que ficou guardado na sessão */
-(function(){const s=ler("cc_saiu");if(!s)return;const [id,t]=s.split("|");const c=CARROS.find(x=>x.id===id);
-  if(c&&+t){ultimo=c;saiuEm=+t;talvezAvisar()}})();
+(function(){const s=ler("cc_saiu");if(!s)return;const [id,t,i]=s.split("|");const c=CARROS.find(x=>x.id===id);
+  if(c&&+t){ultimo=c;ultimoI=i||"ver";saiuEm=+t;talvezAvisar()}})();
 function copiar(b){
   const t="67996079708";
   const ok=()=>{const o=b.textContent;b.textContent="Copiado!";setTimeout(()=>b.textContent=o,2000)};
@@ -209,7 +235,7 @@ function copiar(b){
   else prompt("Copie o número:",t);
 }
 document.addEventListener("click",e=>{const b=e.target.closest(".copiar");if(b)copiar(b)});
-grade.addEventListener("click",e=>{const b=e.target.closest(".quero");if(!b)return;chamar(CARROS.find(c=>c.id===b.dataset.id))});
+grade.addEventListener("click",e=>{const b=e.target.closest(".quero,.sec");if(!b)return;chamar(CARROS.find(c=>c.id===b.dataset.id),b.dataset.i)});
 render();
 </script>
 </body>
